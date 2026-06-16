@@ -1,0 +1,147 @@
+{% extends 'products/base.html' %}
+
+{% block title %}{{ product.name }} - Product Management System{% endblock %}
+
+{% block content %}
+
+<nav aria-label="breadcrumb" class="pms-breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item">
+            <a href="{% url 'products:product_list' %}"><i class="bi bi-house-door me-1"></i>Products</a>
+        </li>
+        <li class="breadcrumb-item active" aria-current="page">{{ product.name }}</li>
+    </ol>
+</nav>
+
+<div class="row g-4 align-items-start pms-animate-in" id="product-detail-{{ product.pk }}">
+    <div class="col-12 col-lg-5">
+        <div class="pms-detail-img-card">
+            {% if product.image %}
+            <img src="{{ product.image.url }}"
+                 alt="{{ product.name }}"
+                 class="w-100"
+                 style="aspect-ratio: 4/3; object-fit: cover;">
+            {% else %}
+            <div class="d-flex flex-column align-items-center justify-content-center text-secondary"
+                 style="min-height: 340px; background: linear-gradient(135deg, #f1f5f9, #e2e8f0);">
+                <i class="bi bi-image" style="font-size: 3rem; opacity: .4;"></i>
+                <span class="mt-2">No Image Available</span>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="col-12 col-lg-7">
+        <div class="pms-detail-info h-100 d-flex flex-column">
+            <h1 class="product-title mb-2" id="product-name">{{ product.name }}</h1>
+
+            {% if product.description %}
+            <p class="product-description mb-4">{{ product.description }}</p>
+            {% endif %}
+
+            <hr class="my-3" style="border-color: var(--pms-border);">
+
+            <div class="row g-3 mb-4">
+                <div class="col-6">
+                    <div class="pms-detail-meta text-center">
+                        <dt><i class="bi bi-tag me-1"></i>Price</dt>
+                        <dd class="mb-0"><span class="pms-badge-price">${{ product.price }}</span></dd>
+                    </div>
+                </div>
+                <div class="col-6">
+                    <div class="pms-detail-meta text-center">
+                        <dt><i class="bi bi-stack me-1"></i>In Stock</dt>
+                        <dd class="mb-0">
+                            {% if product.quantity > 0 %}
+                            <span class="pms-badge-qty"><i class="bi bi-check-circle me-1"></i>{{ product.quantity }} units</span>
+                            {% else %}
+                            <span class="pms-badge-qty out-of-stock"><i class="bi bi-x-circle me-1"></i>Out of Stock</span>
+                            {% endif %}
+                        </dd>
+                    </div>
+                </div>
+                <div class="col-6">
+                    <div class="pms-detail-meta text-center">
+                        <dt><i class="bi bi-tags me-1"></i>Category</dt>
+                        <dd class="mb-0">
+                            <a href="{% url 'products:category_detail' product.category.pk %}">{{ product.category.name }}</a>
+                        </dd>
+                    </div>
+                </div>
+                <div class="col-6">
+                    <div class="pms-detail-meta text-center">
+                        <dt><i class="bi bi-shop me-1"></i>Supplier</dt>
+                        <dd class="mb-0">
+                            <a href="{% url 'products:supplier_detail' product.supplier.pk %}">{{ product.supplier.name }}</a>
+                        </dd>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mt-auto d-flex flex-wrap gap-2 pt-2">
+                <a href="{% url 'products:product_list' %}" class="btn btn-pms-outline" id="btn-back-to-list">
+                    <i class="bi bi-arrow-left me-1"></i>Back to Products
+                </a>
+                <a href="{% url 'products:product_update' product.pk %}" class="btn btn-pms-primary" id="btn-edit-product">
+                    <i class="bi bi-pencil-square me-1"></i>Edit
+                </a>
+                <a href="{% url 'products:product_delete' product.pk %}" class="btn btn-outline-danger rounded-pill" id="btn-delete-product">
+                    <i class="bi bi-trash3 me-1"></i>Delete
+                </a>
+                <a href="{% url 'products:review_create' product.pk %}" class="btn btn-outline-warning rounded-pill">
+                    <i class="bi bi-star me-1"></i>Write Review
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<section class="mt-5" id="reviews">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <div>
+            <h2 class="h4 mb-1"><i class="bi bi-chat-square-text me-2"></i>Reviews</h2>
+            <p class="text-muted mb-0">
+                Average rating: {{ average_rating|floatformat:1 }}/5 from {{ product.reviews.count }} review{{ product.reviews.count|pluralize }}
+            </p>
+        </div>
+    </div>
+
+    {% if product.reviews.all %}
+    <div class="row g-3">
+        {% for review in product.reviews.all %}
+        <div class="col-12 col-lg-6">
+            <article class="card pms-card h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between gap-3">
+                        <div>
+                            <h3 class="h6 mb-1">{{ review.author }}</h3>
+                            <p class="text-muted small mb-2">{{ review.created_at|date:"M d, Y" }}</p>
+                        </div>
+                        <div class="text-warning">
+                            {% for i in "12345" %}
+                                {% if i|add:"0" <= review.rating %}
+                                <i class="bi bi-star-fill"></i>
+                                {% else %}
+                                <i class="bi bi-star"></i>
+                                {% endif %}
+                            {% endfor %}
+                        </div>
+                    </div>
+                    <p class="mb-3">{{ review.comment }}</p>
+                    <div class="d-flex gap-2">
+                        <a href="{% url 'products:review_update' review.pk %}" class="btn btn-sm btn-outline-secondary">Edit</a>
+                        <a href="{% url 'products:review_delete' review.pk %}" class="btn btn-sm btn-outline-danger">Delete</a>
+                    </div>
+                </div>
+            </article>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="alert alert-info">
+        <i class="bi bi-info-circle me-2"></i>No reviews yet. Be the first to review this product.
+    </div>
+    {% endif %}
+</section>
+
+{% endblock %}

@@ -1,0 +1,146 @@
+{% extends 'products/base.html' %}
+
+{% block title %}{% if form.instance.pk %}Edit{% else %}Add{% endif %} Supplier - Product Management System{% endblock %}
+
+{% block content %}
+
+<!-- ===== BREADCRUMB ===== -->
+<nav aria-label="breadcrumb" class="pms-breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item">
+            <a href="{% url 'products:product_list' %}"><i class="bi bi-house-door me-1"></i>Products</a>
+        </li>
+        <li class="breadcrumb-item">
+            <a href="{% url 'products:supplier_list' %}">Suppliers</a>
+        </li>
+        <li class="breadcrumb-item active" aria-current="page">
+            {% if form.instance.pk %}Edit{% else %}Add{% endif %} Form
+        </li>
+    </ol>
+</nav>
+
+<!-- ===== FORM HEADER ===== -->
+<div class="mb-4 pms-animate-in">
+    <h1>
+        <i class="bi bi-{% if form.instance.pk %}pencil{% else %}plus-circle{% endif %} me-2"></i>
+        {% if form.instance.pk %}Edit Supplier{% else %}Add New Supplier{% endif %}
+    </h1>
+</div>
+
+<!-- ===== FORM ===== -->
+<div class="row">
+    <div class="col-lg-8">
+        <div class="card pms-card">
+            <div class="card-body">
+                <form method="post" class="pms-form">
+                    {% csrf_token %}
+                    
+                    <!-- Form Errors -->
+                    {% if form.non_field_errors %}
+                    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                        <strong>Error:</strong>
+                        {% for error in form.non_field_errors %}
+                        <div>{{ error }}</div>
+                        {% endfor %}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                    {% endif %}
+
+                    <!-- Contact Information Section -->
+                    <h6 class="mb-3 text-muted">
+                        <i class="bi bi-telephone me-2"></i>Contact Information
+                    </h6>
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                {{ form.name.label_tag }}
+                                {{ form.name }}
+                                {% if form.name.errors %}
+                                <small class="text-danger d-block mt-1">
+                                    {% for error in form.name.errors %}{{ error }}<br>{% endfor %}
+                                </small>
+                                {% endif %}
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                {{ form.email.label_tag }}
+                                {{ form.email }}
+                                {% if form.email.errors %}
+                                <small class="text-danger d-block mt-1">
+                                    {% for error in form.email.errors %}{{ error }}<br>{% endfor %}
+                                </small>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        {{ form.phone.label_tag }}
+                        {{ form.phone }}
+                        {% if form.phone.errors %}
+                        <small class="text-danger d-block mt-1">
+                            {% for error in form.phone.errors %}{{ error }}<br>{% endfor %}
+                        </small>
+                        {% endif %}
+                    </div>
+
+                    <!-- Address Section -->
+                    <hr class="my-4">
+                    <h6 class="mb-3 text-muted">
+                        <i class="bi bi-map me-2"></i>Address
+                    </h6>
+
+                    <div class="mb-3">
+                        {{ form.address.label_tag }}
+                        {{ form.address }}
+                        {% if form.address.errors %}
+                        <small class="text-danger d-block mt-1">
+                            {% for error in form.address.errors %}{{ error }}<br>{% endfor %}
+                        </small>
+                        {% endif %}
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                {{ form.city.label_tag }}
+                                {{ form.city }}
+                                {% if form.city.errors %}
+                                <small class="text-danger d-block mt-1">
+                                    {% for error in form.city.errors %}{{ error }}<br>{% endfor %}
+                                </small>
+                                {% endif %}
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                {{ form.country.label_tag }}
+                                {{ form.country }}
+                                {% if form.country.errors %}
+                                <small class="text-danger d-block mt-1">
+                                    {% for error in form.country.errors %}{{ error }}<br>{% endfor %}
+                                </small>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Buttons -->
+                    <div class="d-flex gap-2 pt-3 border-top">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-check-circle me-1"></i>
+                            {% if form.instance.pk %}Update Supplier{% else %}Add Supplier{% endif %}
+                        </button>
+                        <a href="{% url 'products:supplier_list' %}" class="btn btn-secondary">
+                            <i class="bi bi-arrow-left me-1"></i>Cancel
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

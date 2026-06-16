@@ -1,0 +1,70 @@
+{% extends 'products/base.html' %}
+
+{% block title %}Delete Review - Product Management System{% endblock %}
+
+{% block content %}
+
+<!-- ===== BREADCRUMB ===== -->
+<nav aria-label="breadcrumb" class="pms-breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item">
+            <a href="{% url 'products:product_list' %}"><i class="bi bi-house-door me-1"></i>Products</a>
+        </li>
+        <li class="breadcrumb-item">
+            <a href="{% url 'products:product_detail' object.product.pk %}">{{ object.product.name }}</a>
+        </li>
+        <li class="breadcrumb-item active" aria-current="page">Delete Review</li>
+    </ol>
+</nav>
+
+<!-- ===== DELETE CONFIRMATION ===== -->
+<div class="row justify-content-center">
+    <div class="col-lg-6">
+        <div class="card pms-card border-danger">
+            <div class="card-body text-center p-5">
+                <div class="mb-4">
+                    <i class="bi bi-exclamation-triangle text-danger" style="font-size: 3rem;"></i>
+                </div>
+                
+                <h2 class="mb-3">Delete Review?</h2>
+                
+                <p class="text-muted mb-4">
+                    Are you sure you want to delete your review for <strong>"{{ object.product.name }}"</strong>?
+                </p>
+
+                <div class="alert alert-info">
+                    <p class="mb-0">
+                        <strong>Review by:</strong> {{ object.author }}<br>
+                        <strong>Rating:</strong> 
+                        <span class="text-warning">
+                            {% for i in "12345" %}
+                                {% if i|add:"0" <= object.rating %}
+                                <i class="bi bi-star-fill"></i>
+                                {% else %}
+                                <i class="bi bi-star"></i>
+                                {% endif %}
+                            {% endfor %}
+                        </span>
+                    </p>
+                </div>
+
+                <p class="text-muted small">
+                    This action cannot be undone.
+                </p>
+
+                <!-- Buttons -->
+                <form method="post" class="d-inline">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-danger btn-lg">
+                        <i class="bi bi-trash me-2"></i>Yes, Delete Review
+                    </button>
+                </form>
+                <a href="{% url 'products:product_detail' object.product.pk %}" class="btn btn-secondary btn-lg ms-2">
+                    <i class="bi bi-x-circle me-2"></i>Cancel
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

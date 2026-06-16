@@ -1,0 +1,151 @@
+{% extends 'products/base.html' %}
+
+{% block title %}{% if form.instance.pk %}Edit{% else %}Write{% endif %} Review - Product Management System{% endblock %}
+
+{% block content %}
+
+<!-- ===== BREADCRUMB ===== -->
+<nav aria-label="breadcrumb" class="pms-breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item">
+            <a href="{% url 'products:product_list' %}"><i class="bi bi-house-door me-1"></i>Products</a>
+        </li>
+        <li class="breadcrumb-item">
+            <a href="{% url 'products:product_detail' product.pk %}">{{ product.name }}</a>
+        </li>
+        <li class="breadcrumb-item active" aria-current="page">
+            {% if form.instance.pk %}Edit Review{% else %}Write Review{% endif %}
+        </li>
+    </ol>
+</nav>
+
+<!-- ===== FORM HEADER ===== -->
+<div class="mb-4 pms-animate-in">
+    <h1>
+        <i class="bi bi-{% if form.instance.pk %}pencil{% else %}star{% endif %} me-2"></i>
+        {% if form.instance.pk %}Edit Your Review{% else %}Write a Review{% endif %}
+    </h1>
+    <p class="text-muted">{{ product.name }}</p>
+</div>
+
+<!-- ===== FORM ===== -->
+<div class="row">
+    <div class="col-lg-8">
+        <div class="card pms-card">
+            <div class="card-body">
+                <form method="post" class="pms-form">
+                    {% csrf_token %}
+                    
+                    <!-- Form Errors -->
+                    {% if form.non_field_errors %}
+                    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                        <strong>Error:</strong>
+                        {% for error in form.non_field_errors %}
+                        <div>{{ error }}</div>
+                        {% endfor %}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                    {% endif %}
+
+                    <!-- Author Information -->
+                    <h6 class="mb-3 text-muted">
+                        <i class="bi bi-person me-2"></i>Your Information
+                    </h6>
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                {{ form.author.label_tag }}
+                                {{ form.author }}
+                                {% if form.author.errors %}
+                                <small class="text-danger d-block mt-1">
+                                    {% for error in form.author.errors %}{{ error }}<br>{% endfor %}
+                                </small>
+                                {% endif %}
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                {{ form.email.label_tag }}
+                                {{ form.email }}
+                                {% if form.email.errors %}
+                                <small class="text-danger d-block mt-1">
+                                    {% for error in form.email.errors %}{{ error }}<br>{% endfor %}
+                                </small>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Rating Section -->
+                    <hr class="my-4">
+                    <h6 class="mb-3 text-muted">
+                        <i class="bi bi-star me-2"></i>Your Rating
+                    </h6>
+
+                    <div class="mb-3">
+                        {{ form.rating.label_tag }}
+                        <div class="pms-rating-options">
+                            {% for value, label in form.rating.field.choices %}
+                            <div class="form-check">
+                                <input type="radio" 
+                                       id="id_rating_{{ value }}" 
+                                       name="rating" 
+                                       value="{{ value }}" 
+                                       class="form-check-input"
+                                       {% if form.rating.value == value %}checked{% endif %}>
+                                <label class="form-check-label" for="id_rating_{{ value }}">
+                                    <span class="text-warning">
+                                        {% for i in "12345" %}
+                                            {% if i|add:"0" <= value %}
+                                            <i class="bi bi-star-fill"></i>
+                                            {% else %}
+                                            <i class="bi bi-star"></i>
+                                            {% endif %}
+                                        {% endfor %}
+                                    </span>
+                                    {{ label }}
+                                </label>
+                            </div>
+                            {% endfor %}
+                        </div>
+                        {% if form.rating.errors %}
+                        <small class="text-danger d-block mt-2">
+                            {% for error in form.rating.errors %}{{ error }}<br>{% endfor %}
+                        </small>
+                        {% endif %}
+                    </div>
+
+                    <!-- Comment Section -->
+                    <hr class="my-4">
+                    <h6 class="mb-3 text-muted">
+                        <i class="bi bi-chat-dots me-2"></i>Your Review
+                    </h6>
+
+                    <div class="mb-3">
+                        {{ form.comment.label_tag }}
+                        {{ form.comment }}
+                        {% if form.comment.errors %}
+                        <small class="text-danger d-block mt-1">
+                            {% for error in form.comment.errors %}{{ error }}<br>{% endfor %}
+                        </small>
+                        {% endif %}
+                    </div>
+
+                    <!-- Buttons -->
+                    <div class="d-flex gap-2 pt-3 border-top">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-check-circle me-1"></i>
+                            {% if form.instance.pk %}Update Review{% else %}Post Review{% endif %}
+                        </button>
+                        <a href="{% url 'products:product_detail' product.pk %}" class="btn btn-secondary">
+                            <i class="bi bi-arrow-left me-1"></i>Cancel
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

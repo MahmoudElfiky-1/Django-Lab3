@@ -1,0 +1,259 @@
+{% extends 'products/base.html' %}
+
+{% block title %}Products - Product Management System{% endblock %}
+{% block nav_home %}active{% endblock %}
+
+{% block content %}
+
+<!-- ===== HERO SECTION ===== -->
+<section class="pms-hero rounded-4 text-white mb-4" id="hero-section">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-lg-7">
+                <h1 class="mb-3">
+                    <i class="bi bi-box-seam-fill me-2"></i>
+                    Manage Your Products<br>
+                    <span style="opacity:.7; font-size:.65em;">Effortlessly &amp; Efficiently</span>
+                </h1>
+                <p class="mb-4">
+                    Organize your entire product catalog in one place. Track inventory, manage pricing,
+                    and keep everything up to date with a clean, modern dashboard.
+                </p>
+
+                <!-- Search Bar (Frontend Only) -->
+                <div class="pms-search" id="search-bar">
+                    <i class="bi bi-search search-icon"></i>
+                    <input type="text"
+                           class="form-control form-control-lg"
+                           id="productSearchInput"
+                           placeholder="Search products by name..."
+                           autocomplete="off">
+                </div>
+            </div>
+            <div class="col-lg-5 d-none d-lg-block text-center">
+                <i class="bi bi-boxes" style="font-size: 8rem; opacity: 0.15;"></i>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ===== STATISTICS DASHBOARD ===== -->
+<section class="mb-5" id="stats-section">
+    <div class="row g-3">
+        <!-- Total Products -->
+        <div class="col-md-4 pms-animate-in">
+            <div class="pms-stat-card stat-products">
+                <div class="d-flex align-items-center gap-3">
+                    <div class="stat-icon">
+                        <i class="bi bi-box-seam"></i>
+                    </div>
+                    <div>
+                        <div class="stat-value">{{ products|length }}</div>
+                        <div class="stat-label">Total Products</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Total Stock -->
+        <div class="col-md-4 pms-animate-in">
+            <div class="pms-stat-card stat-stock">
+                <div class="d-flex align-items-center gap-3">
+                    <div class="stat-icon">
+                        <i class="bi bi-stack"></i>
+                    </div>
+                    <div>
+                        <div class="stat-value">
+                            {% with total_stock=0 %}
+                                {% for product in products %}
+                                    {% if forloop.last %}
+                                        <!-- Total stock computed via JS below -->
+                                    {% endif %}
+                                {% endfor %}
+                            {% endwith %}
+                            <span id="totalStock">0</span>
+                        </div>
+                        <div class="stat-label">Total Stock</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Average Price -->
+        <div class="col-md-4 pms-animate-in">
+            <div class="pms-stat-card stat-price">
+                <div class="d-flex align-items-center gap-3">
+                    <div class="stat-icon">
+                        <i class="bi bi-currency-dollar"></i>
+                    </div>
+                    <div>
+                        <div class="stat-value">$<span id="avgPrice">0.00</span></div>
+                        <div class="stat-label">Average Price</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ===== SECTION HEADER & NAVIGATION ===== -->
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="pms-section-title mb-1">
+            <i class="bi bi-grid-3x3-gap-fill me-2" style="font-size: 1.1rem;"></i>All Products
+        </h2>
+        <p class="pms-section-subtitle mb-0">Browse the current catalog</p>
+    </div>
+    <div class="mt-2 mt-sm-0 d-flex gap-2">
+        <a href="{% url 'products:category_list' %}" class="btn btn-sm btn-outline-secondary">
+            <i class="bi bi-tags me-1"></i>Categories
+        </a>
+        <a href="{% url 'products:supplier_list' %}" class="btn btn-sm btn-outline-secondary">
+            <i class="bi bi-shop me-1"></i>Suppliers
+        </a>
+        <a href="{% url 'products:product_create' %}" class="btn btn-sm btn-primary">
+            <i class="bi bi-plus-circle me-1"></i>Create Product
+        </a>
+    </div>
+</div>
+
+<!-- ===== CATEGORY FILTER ===== -->
+<div class="mb-4">
+    <form method="get" class="d-flex gap-2 flex-wrap">
+        {% if search_query %}
+        <input type="hidden" name="q" value="{{ search_query }}">
+        {% endif %}
+        
+        <select name="category" class="form-select form-select-sm" style="max-width: 300px;" onchange="this.form.submit();">
+            <option value="">All Categories</option>
+            {% for category in categories %}
+            <option value="{{ category.id }}" {% if request.GET.category|add:"0" == category.id %}selected{% endif %}>
+                {{ category.name }} ({{ category.products.count }})
+            </option>
+            {% endfor %}
+        </select>
+    </form>
+</div>
+
+<!-- ===== PRODUCT GRID ===== -->
+{% if products %}
+<div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 row-cols-xl-4 g-4" id="product-grid">
+    {% for product in products %}
+    <div class="col pms-animate-in product-card-col" data-product-name="{{ product.name|lower }}">
+        <article class="pms-product-card" id="product-card-{{ product.pk }}">
+            <!-- Image -->
+            <div class="card-img-wrapper">
+                {% if product.image %}
+                <img src="{{ product.image.url }}"
+                     alt="{{ product.name }}"
+                     loading="lazy">
+                {% else %}
+                <div class="img-placeholder">
+                    <i class="bi bi-image"></i>
+                    <span>No Image</span>
+                </div>
+                {% endif %}
+            </div>
+
+            <!-- Card Body -->
+            <div class="card-body">
+                <h3 class="product-name">{{ product.name }}</h3>
+
+                {% if product.description %}
+                <p class="product-desc">{{ product.description|truncatewords:15 }}</p>
+                {% endif %}
+
+                <div class="product-meta">
+                    <a class="product-meta-chip" href="{% url 'products:category_detail' product.category.pk %}">
+                        <i class="bi bi-tag"></i>
+                        <span>{{ product.category.name }}</span>
+                    </a>
+                    <a class="product-meta-chip" href="{% url 'products:supplier_detail' product.supplier.pk %}">
+                        <i class="bi bi-shop"></i>
+                        <span>{{ product.supplier.name }}</span>
+                    </a>
+                </div>
+
+                <div class="card-footer-area">
+                    <span class="pms-badge-price">${{ product.price }}</span>
+                    <a href="{% url 'products:product_detail' product.pk %}"
+                       class="btn btn-pms-primary btn-sm"
+                       id="view-product-{{ product.pk }}">
+                        <i class="bi bi-eye me-1"></i>Details
+                    </a>
+                </div>
+            </div>
+        </article>
+    </div>
+    {% endfor %}
+</div>
+
+<!-- No search results message (hidden by default) -->
+<div class="pms-empty-state d-none" id="no-search-results">
+    <div class="empty-icon">
+        <i class="bi bi-search"></i>
+    </div>
+    <h3>No results found</h3>
+    <p>Try adjusting your search term to find what you're looking for.</p>
+</div>
+
+{% else %}
+
+<!-- ===== EMPTY STATE ===== -->
+<div class="pms-empty-state" id="empty-state">
+    <div class="empty-icon">
+        <i class="bi bi-box-seam"></i>
+    </div>
+    <h3>No Products Yet</h3>
+    <p>Your catalog is empty. Start by adding your first product to get things rolling.</p>
+    <a href="/admin/" class="btn btn-pms-primary px-4 py-2">
+        <i class="bi bi-plus-circle me-2"></i>Add via Admin
+    </a>
+</div>
+{% endif %}
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // --- Compute Statistics ---
+    const quantities = [{% for p in products %}{{ p.quantity }}{% if not forloop.last %},{% endif %}{% endfor %}];
+    const prices = [{% for p in products %}{{ p.price }}{% if not forloop.last %},{% endif %}{% endfor %}];
+
+    const totalStock = quantities.reduce((a, b) => a + b, 0);
+    const avgPrice = prices.length > 0
+        ? (prices.reduce((a, b) => a + b, 0) / prices.length).toFixed(2)
+        : '0.00';
+
+    document.getElementById('totalStock').textContent = totalStock;
+    document.getElementById('avgPrice').textContent = avgPrice;
+
+    // --- Client-side Search ---
+    const searchInput = document.getElementById('productSearchInput');
+    const productCards = document.querySelectorAll('.product-card-col');
+    const noResults = document.getElementById('no-search-results');
+
+    if (searchInput) {
+        searchInput.addEventListener('input', function() {
+            const query = this.value.toLowerCase().trim();
+            let visibleCount = 0;
+
+            productCards.forEach(card => {
+                const name = card.getAttribute('data-product-name') || '';
+                if (name.includes(query)) {
+                    card.style.display = '';
+                    visibleCount++;
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+
+            if (noResults) {
+                noResults.classList.toggle('d-none', visibleCount > 0 || query === '');
+            }
+        });
+    }
+});
+</script>
+{% endblock %}

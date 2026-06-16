@@ -1,0 +1,104 @@
+{% extends 'products/base.html' %}
+
+{% block title %}Suppliers - Product Management System{% endblock %}
+
+{% block content %}
+
+<!-- ===== BREADCRUMB ===== -->
+<nav aria-label="breadcrumb" class="pms-breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item">
+            <a href="{% url 'products:product_list' %}"><i class="bi bi-house-door me-1"></i>Products</a>
+        </li>
+        <li class="breadcrumb-item active" aria-current="page">Suppliers</li>
+    </ol>
+</nav>
+
+<!-- ===== HEADER ===== -->
+<div class="d-flex justify-content-between align-items-center mb-4 pms-animate-in">
+    <div>
+        <h1><i class="bi bi-shop me-2"></i>Product Suppliers</h1>
+        <p class="text-muted">Manage your supplier network</p>
+    </div>
+    <a href="{% url 'products:supplier_create' %}" class="btn btn-primary btn-lg">
+        <i class="bi bi-plus-circle me-2"></i>Add Supplier
+    </a>
+</div>
+
+<!-- ===== SUPPLIERS TABLE ===== -->
+<div class="card pms-card">
+    <div class="table-responsive">
+        <table class="table table-hover mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>Supplier Name</th>
+                    <th>Email</th>
+                    <th>Phone</th>
+                    <th>Location</th>
+                    <th>Products</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for supplier in suppliers %}
+                <tr>
+                    <td>
+                        <strong>{{ supplier.name }}</strong>
+                    </td>
+                    <td>
+                        {% if supplier.email %}
+                        <a href="mailto:{{ supplier.email }}">{{ supplier.email }}</a>
+                        {% else %}
+                        <span class="text-muted">—</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if supplier.phone %}
+                        {{ supplier.phone }}
+                        {% else %}
+                        <span class="text-muted">—</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if supplier.city %}
+                        {{ supplier.city }}{% if supplier.country %}, {{ supplier.country }}{% endif %}
+                        {% else %}
+                        <span class="text-muted">—</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <span class="badge bg-info">{{ supplier.products.count }}</span>
+                    </td>
+                    <td>
+                        <div class="btn-group btn-group-sm">
+                            <a href="{% url 'products:supplier_detail' supplier.pk %}" 
+                               class="btn btn-info" title="View">
+                                <i class="bi bi-eye"></i>
+                            </a>
+                            <a href="{% url 'products:supplier_update' supplier.pk %}" 
+                               class="btn btn-warning" title="Edit">
+                                <i class="bi bi-pencil"></i>
+                            </a>
+                            <a href="{% url 'products:supplier_delete' supplier.pk %}" 
+                               class="btn btn-danger" title="Delete">
+                                <i class="bi bi-trash"></i>
+                            </a>
+                        </div>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="6" class="text-center py-4">
+                        <p class="text-muted mb-2">No suppliers found.</p>
+                        <a href="{% url 'products:supplier_create' %}" class="btn btn-sm btn-primary">
+                            <i class="bi bi-plus-circle me-1"></i>Create Supplier
+                        </a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+{% endblock %}

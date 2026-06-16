@@ -1,0 +1,83 @@
+{% extends 'products/base.html' %}
+
+{% block title %}{% if form.instance.pk %}Edit{% else %}Create{% endif %} Category - Product Management System{% endblock %}
+
+{% block content %}
+
+<!-- ===== BREADCRUMB ===== -->
+<nav aria-label="breadcrumb" class="pms-breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item">
+            <a href="{% url 'products:product_list' %}"><i class="bi bi-house-door me-1"></i>Products</a>
+        </li>
+        <li class="breadcrumb-item">
+            <a href="{% url 'products:category_list' %}">Categories</a>
+        </li>
+        <li class="breadcrumb-item active" aria-current="page">
+            {% if form.instance.pk %}Edit{% else %}Create{% endif %} Form
+        </li>
+    </ol>
+</nav>
+
+<!-- ===== FORM HEADER ===== -->
+<div class="mb-4 pms-animate-in">
+    <h1>
+        <i class="bi bi-{% if form.instance.pk %}pencil{% else %}plus-circle{% endif %} me-2"></i>
+        {% if form.instance.pk %}Edit Category{% else %}Create New Category{% endif %}
+    </h1>
+</div>
+
+<!-- ===== FORM ===== -->
+<div class="row">
+    <div class="col-lg-6">
+        <div class="card pms-card">
+            <div class="card-body">
+                <form method="post" class="pms-form">
+                    {% csrf_token %}
+                    
+                    <!-- Form Errors -->
+                    {% if form.non_field_errors %}
+                    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                        <strong>Error:</strong>
+                        {% for error in form.non_field_errors %}
+                        <div>{{ error }}</div>
+                        {% endfor %}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                    {% endif %}
+
+                    <!-- Form Fields -->
+                    {% for field in form %}
+                    <div class="mb-3">
+                        {{ field.label_tag }}
+                        {{ field }}
+                        {% if field.errors %}
+                        <small class="text-danger d-block mt-1">
+                            {% for error in field.errors %}
+                            {{ error }}<br>
+                            {% endfor %}
+                        </small>
+                        {% endif %}
+                        {% if field.help_text %}
+                        <small class="text-muted d-block mt-1">{{ field.help_text|safe }}</small>
+                        {% endif %}
+                    </div>
+                    {% endfor %}
+
+                    <!-- Buttons -->
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-check-circle me-1"></i>
+                            {% if form.instance.pk %}Update Category{% else %}Create Category{% endif %}
+                        </button>
+                        <a href="{% url 'products:category_list' %}" class="btn btn-secondary">
+                            <i class="bi bi-arrow-left me-1"></i>Cancel
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
